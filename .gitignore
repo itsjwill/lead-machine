@@ -1,0 +1,24 @@
+# Environment
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Output data (don't commit scraped leads)
+output/
+*.csv
+*.xlsx
+
+# Checkpoints
+_checkpoint_*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

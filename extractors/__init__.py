@@ -1,0 +1,1 @@
+from extractors.ai_extractor import AIContactExtractor

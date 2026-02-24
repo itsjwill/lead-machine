@@ -1,0 +1,3 @@
+from scrapers.google_maps import GoogleMapsScraper
+from scrapers.search_engines import SearchEngineScraper
+from scrapers.website_crawler import WebsiteCrawler
