@@ -192,16 +192,33 @@ class Pipeline:
     # ── Stage 5: Enrichment ───────────────────────────────
 
     def enrich(self):
-        """Enrich with BBB + API data."""
+        """Enrich with free tools first, paid APIs only if configured."""
+        # Free: BBB owner scraping
         if not self.skip_bbb:
             from enrichers.bbb import BBBEnricher
             bbb = BBBEnricher()
             bbb.enrich_batch(self.leads)
 
+        # Free: Google search + OpenCorporates for owner names
+        from enrichers.google_enricher import GoogleEnricher
+        google = GoogleEnricher()
+        google.enrich_batch(self.leads)
+
+        # Free: Email pattern guessing + SMTP verification
+        from enrichers.email_guesser import EmailGuesser
+        guesser = EmailGuesser(verify_smtp=True)
+        guesser.enrich_batch(self.leads)
+
+        # Paid (optional): Hunter.io + Apollo.io — only if keys are set
         if not self.skip_api:
-            from enrichers.api_enricher import APIEnricher
-            api = APIEnricher()
-            api.enrich_batch(self.leads)
+            from config.settings import HUNTER_API_KEY, APOLLO_API_KEY
+            if HUNTER_API_KEY or APOLLO_API_KEY:
+                from enrichers.api_enricher import APIEnricher
+                api = APIEnricher()
+                api.enrich_batch(self.leads)
+            else:
+                print("\n  Skipping paid APIs (no HUNTER_API_KEY or APOLLO_API_KEY set)")
+                print("  All enrichment was done with FREE tools")
 
     # ── Stage 6: Scoring ──────────────────────────────────
 
